@@ -16,6 +16,8 @@
 
 <div align="center">
 
+<img src="assets/logo-3d.png" alt="OpenCity" width="140">
+
 ![OpenCity & DX-OS Banner](https://img.shields.io/badge/OpenCity_%26_DX--OS-Open--Source_Smart_City_Platform-0f172a?style=for-the-badge)
 
 # Open-Source Smart City Ecosystem (OpenCity & DX-OS)
