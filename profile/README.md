@@ -29,7 +29,7 @@
   <a href="https://houhackathon-chp.github.io/opencity-documents/"><img src="https://img.shields.io/badge/Docs-OpenCity_%26_DX--OS-10b981?style=flat-square&logo=materialformkdocs&logoColor=white" alt="Documentation"></a>
   <a href="https://github.com/HouHackathon-CHP/dxos-core"><img src="https://img.shields.io/badge/Core-dxos--core-1e293b?style=flat-square" alt="DX-OS Core"></a>
   <a href="https://github.com/HouHackathon-CHP/opencity-backend"><img src="https://img.shields.io/badge/Backend-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="Backend"></a>
-  <a href="https://github.com/HouHackathon-CHP/opencity-ai"><img src="https://img.shields.io/badge/AI-PhoBERT_%26_ASR-d97706?style=flat-square" alt="AI"></a>
+  <a href="https://github.com/HouHackathon-CHP/opencity-ai"><img src="https://img.shields.io/badge/AI-E5_%2B_PhoWhisper-d97706?style=flat-square" alt="AI"></a>
   <a href="https://github.com/HouHackathon-CHP/opencity-frontend"><img src="https://img.shields.io/badge/Web-React_19-2563eb?style=flat-square&logo=react&logoColor=white" alt="Web"></a>
   <a href="https://github.com/HouHackathon-CHP/opencity-mobile"><img src="https://img.shields.io/badge/Mobile-Kotlin-7f52ff?style=flat-square&logo=kotlin&logoColor=white" alt="Mobile"></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-0f172a?style=flat-square" alt="License"></a>
@@ -67,7 +67,7 @@ Quá trình chuyển đổi số đô thị tại nhiều địa phương thư�
 **OpenCity & DX-OS** giải quyết triệt để các bài toán trên dựa trên **3 trụ cột kiến trúc**:
 
 - **Hạ Tầng Lõi Headless (`DX-OS Core`):** Định danh SSO 17 vai trò, API Gateway `RS256`, lưu trữ PostgreSQL + SeaweedFS S3, Workflow Engine và Insight độc lập hoàn toàn với nghiệp vụ.
-- **Nghiệp Vụ Đô Thị & AI Tiếng Việt:** Điều phối phản ánh SLA khép kín, phân loại và chấm mức độ khẩn cấp bằng PhoBERT Multi-Task, chuyển giọng nói thành văn bản (Wav2Vec2 ASR), đồng bộ WAQI & OSM.
+- **Nghiệp Vụ Đô Thị & AI Tiếng Việt:** Điều phối phản ánh SLA khép kín, phân loại và chấm mức độ khẩn cấp bằng Multilingual E5, chuyển giọng nói thành văn bản (PhoWhisper ASR), đồng bộ WAQI & OSM.
 - **Trải Nghiệm Đa Nền Tảng (Web & Android):** Cổng Web 2D/3D (60 khái niệm dịch vụ, 23 luồng end-to-end) và ứng dụng Android bản địa hỗ trợ gửi ảnh/GPS, bản nháp offline.
 
 > **Tuyên bố Mã nguồn mở:** Dự án được thiết kế theo mô hình *service-hub* nguồn mở (**Apache License 2.0**), sử dụng dữ liệu mở (OpenStreetMap, WAQI) và dữ liệu thử nghiệm `[DEMO]`, không gắn nhãn hiệu hay kết nối trực tiếp vào hệ thống nội bộ của cơ quan nhà nước.
@@ -94,7 +94,7 @@ flowchart TB
 
     subgraph Domain["Lớp 2 — Nghiệp vụ Đô thị & AI"]
         API["opencity-backend\nFastAPI + SQLite + WAQI/OSM"]
-        AI["opencity-ai\nPhoBERT + Wav2Vec2 ASR"]
+        AI["opencity-ai\nE5 + PhoWhisper ASR"]
     end
 
     subgraph CoreServices["Lớp 1 — Dịch vụ Lõi (Nội bộ)"]
@@ -132,7 +132,7 @@ sequenceDiagram
     actor Citizen as Công dân (Web / Android)
     participant GW as API Gateway (dxos-core)
     participant API as opencity-backend
-    participant AI as opencity-ai (PhoBERT / ASR)
+    participant AI as opencity-ai (E5 / PhoWhisper)
     participant Core as Data (S3) & Workflow
 
     Citizen->>GW: Gửi phản ánh + Ảnh (<=10MB) + GPS (Bearer JWT)
@@ -146,8 +146,8 @@ sequenceDiagram
 ```
 
 #### 4. Trí Tuệ Nhân Tạo Tiếng Việt Chuyên Sâu (`opencity-ai`)
-- **PhoBERT Multi-Task (`vinai/phobert-base-v2`):** Chạy 1 mô hình xương sống duy nhất (tiền huấn luyện trên 20GB văn bản tiếng Việt) gắn với **3 đầu ra song song** (phân loại 4 đơn vị, dự đoán 3 mức khẩn cấp, phát hiện trùng lặp ngữ nghĩa + GPS Haversine), tối ưu RAM/GPU.
-- **Wav2Vec2 Vietnamese ASR:** Tiền huấn luyện trên 13.000 giờ giọng nói tiếng Việt (Apache 2.0), hỗ trợ `WebM`, `WAV`, `MP3`, `OGG`, `M4A` để người dân nói trực tiếp khi gửi phản ánh.
+- **Multilingual E5 Small (`intfloat/multilingual-e5-small`, MIT):** Chạy qua ONNX Runtime trên CPU, mã hóa văn bản để xếp hạng đơn vị thụ lý, gợi ý mức cần chú ý và phát hiện trùng lặp ngữ nghĩa + GPS Haversine.
+- **PhoWhisper Tiny (`vinai/PhoWhisper-tiny`, BSD-3-Clause):** Nhận dạng giọng nói tiếng Việt trên CPU, nhận tệp WAV PCM để người dân nói trực tiếp khi gửi phản ánh. Đọc biên nhận bằng **VieNeu-TTS v3 Nano** khi có GPU.
 
 ---
 
@@ -211,7 +211,7 @@ opencity-backend/
 
 ![Python](https://img.shields.io/badge/Python_3.11+-3776AB?logo=python&logoColor=white&style=flat-square)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white&style=flat-square)
-![HuggingFace](https://img.shields.io/badge/PhoBERT_v2_+_Wav2Vec2-FFD21E?logo=huggingface&logoColor=black&style=flat-square)
+![HuggingFace](https://img.shields.io/badge/E5_+_PhoWhisper-FFD21E?logo=huggingface&logoColor=black&style=flat-square)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white&style=flat-square)
 
 Vietnamese NLP Multi-Task & Speech Recognition (Apache-2.0 / MIT / BSD), hỗ trợ CUDA GPU & CPU fallback, nhận âm thanh `WebM`, `WAV`, `MP3`, `OGG`, `M4A`.
@@ -220,14 +220,14 @@ Vietnamese NLP Multi-Task & Speech Recognition (Apache-2.0 / MIT / BSD), hỗ tr
 opencity-ai/
 ├─ app/main.py       FastAPI entrypoint + trang test ASR tại GET /
 ├─ app/api/routes/   GET /health, POST /analyze, voice-transcribe
-├─ app/services/     PhoBERT Multi-Task & Wav2Vec2 Vietnamese ASR
+├─ app/services/     E5 triage, PhoWhisper ASR & VieNeu TTS
 └─ scripts/          check_direct_licenses.py
 ```
 
 - **Head 1 (Phân loại đơn vị):** Ánh xạ 12 nhóm sự cố dân sinh về 4 đơn vị (`infrastructure`, `environment`, `transport`, `intake`).
 - **Head 2 (Mức độ khẩn cấp):** Phát hiện sự cố nguy hiểm (`high`, `normal`, `low`).
 - **Head 3 (Phát hiện trùng lặp):** L2-Normalized Sentence Embeddings + khoảng cách GPS Haversine + độ trễ thời gian.
-- **Wav2Vec2 Vietnamese ASR:** Chuyển ghi âm thành văn bản tiếng Việt và tự gợi ý tiêu đề + danh mục.
+- **PhoWhisper ASR:** Chuyển ghi âm thành văn bản tiếng Việt và tự gợi ý tiêu đề + danh mục.
 
 ---
 
@@ -323,7 +323,7 @@ flowchart TB
     subgraph StorageAI["3. Lưu Trữ & Trí Tuệ Nhân Tạo"]
         SQLITE[("SQLite\nwards / bus / aqi")]
         CORE[("DX-OS Core\nPostgreSQL + SeaweedFS S3")]
-        AI_DATA["OpenCity AI\nPhoBERT + Wav2Vec2"]
+        AI_DATA["OpenCity AI\nE5 + PhoWhisper"]
     end
 
     OSM -->|GeoJSON| INIT
@@ -353,7 +353,7 @@ flowchart TB
 | Tính Năng | Mô Tả Chi Tiết |
 | --- | --- |
 | **Danh mục 60 Dịch vụ Đô thị** | Chia thành 12 nhóm danh mục, hỗ trợ tìm kiếm tiếng Việt không dấu, lưu yêu thích cục bộ, với 23 dịch vụ vận hành end-to-end |
-| **Phản ánh Hiện trường & Bản đồ Nóng** | Gửi phản ánh kèm ảnh chụp, ghim GPS hoặc nói qua mic (Wav2Vec2 ASR); hỗ trợ lưu bản nháp offline trên Android |
+| **Phản ánh Hiện trường & Bản đồ Nóng** | Gửi phản ánh kèm ảnh chụp, ghim GPS hoặc nói qua mic (PhoWhisper ASR); hỗ trợ lưu bản nháp offline trên Android |
 | **Quan trắc Không khí (`/air-quality`)** | Theo dõi VN-AQI, $\text{PM}_{2.5}$, $\text{PM}_{10}$ và biểu đồ 24h tại 7 trạm Hà Nội kèm khuyến nghị sức khỏe theo QCVN |
 | **Bản đồ 126 Xã/Phường (`/ward-map`)** | Chuyển đổi góc nhìn 2D/3D, tô sáng ranh giới khi chọn, tìm nhanh theo quận/huyện và xem thông tin liên hệ |
 | **Xe buýt & Tìm đường (`/bus-search`)** | Tra cứu 184 tuyến và 5.052 điểm dừng, tìm tuyến trực tiếp hoặc chuyển tuyến, chỉ đường đi bộ và tính $\text{CO}_2$ tiết kiệm |
@@ -365,7 +365,7 @@ flowchart TB
 | --- | --- |
 | **Phân quyền RBAC 17 Vai trò** | `admin`, `reports_dispatcher`, `reports_operator` (theo `unit_id`: `infrastructure`, `environment`, `transport`, `intake`) cùng 13 vai trò chuyên trách từng phân hệ |
 | **SLA Dashboard (`/reports/dashboard`)** | Thống kê thời gian thực hồ sơ mới, đang xử lý, sắp đến hạn 24h, quá hạn và tải công việc của từng đơn vị |
-| **Gợi ý Phân luồng AI** | Endpoint `/reports/{id}/triage-suggestion` kết hợp Insight & PhoBERT để xếp hạng đơn vị thụ lý và cảnh báo trùng lặp GPS |
+| **Gợi ý Phân luồng AI** | Endpoint `/reports/{id}/triage-suggestion` kết hợp Insight & E5 để xếp hạng đơn vị thụ lý và cảnh báo trùng lặp GPS |
 | **Quản trị Môi trường & Địa bàn** | Thêm/sửa/ẩn trạm quan trắc, kích hoạt đồng bộ WAQI tức thì, phát cảnh báo ô nhiễm và cập nhật hồ sơ 126 xã/phường |
 
 ---
@@ -386,7 +386,7 @@ flowchart TB
 <summary><b>Lớp 2 — OpenCity Backend & OpenCity AI</b></summary>
 
 - **Backend API:** Python `3.12`, FastAPI `0.158`, Pydantic v2, `httpx`, SQLite (`wards.sqlite3`, `opencity.db`), GeoJSON (`126` wards, `184` bus routes / `5,052` stops, tourism/heritage)
-- **AI Microservice:** Python `3.11+`, FastAPI, PyTorch, HuggingFace Transformers (`vinai/phobert-base-v2`, `Wav2Vec2 Vietnamese`), Haversine geospatial deduplication
+- **AI Microservice:** Python `3.11+`, FastAPI, ONNX Runtime, HuggingFace (`intfloat/multilingual-e5-small`, `vinai/PhoWhisper-tiny`, VieNeu-TTS), Haversine geospatial deduplication
 - **Testing & Audit:** `pytest`, `smoke.py`, `smoke_app.py`, `seed_dashboard_demo.py`, `scripts/check_direct_licenses.py`
 
 </details>
@@ -578,7 +578,7 @@ Hệ sinh thái **OpenCity & DX-OS** được xây dựng trên nền tảng cá
 - **Keycloak** — Định danh & xác thực OIDC / PKCE
 - **FastAPI & Pydantic** — Framework API hiệu năng cao cho Core, Backend & AI
 - **PostgreSQL & SeaweedFS** — Cơ sở dữ liệu quan hệ & lưu trữ đối tượng tương thích S3
-- **VinAI PhoBERT (`vinai/phobert-base-v2`) & Wav2Vec2 Vietnamese** — Mô hình NLP & nhận dạng giọng nói tiếng Việt
+- **Multilingual E5 Small (`intfloat/multilingual-e5-small`), VinAI PhoWhisper Tiny & VieNeu-TTS** — Mô hình NLP & nhận dạng giọng nói tiếng Việt
 - **React 19, TypeScript, Vite & MapLibre GL JS / Native** — Giao diện Web 2D/3D & bản đồ di động mã nguồn mở
 - **OpenStreetMap & WAQI (`api.waqi.info`)** — Dữ liệu bản đồ giao thông công cộng và quan trắc chất lượng không khí
 - **MkDocs & Material for MkDocs** — Hệ thống xuất bản tài liệu kỹ thuật

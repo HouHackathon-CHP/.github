@@ -29,7 +29,7 @@
   <a href="https://houhackathon-chp.github.io/opencity-documents/en/"><img src="https://img.shields.io/badge/Docs-OpenCity_%26_DX--OS-10b981?style=flat-square&logo=materialformkdocs&logoColor=white" alt="Documentation"></a>
   <a href="https://github.com/HouHackathon-CHP/dxos-core"><img src="https://img.shields.io/badge/Core-dxos--core-1e293b?style=flat-square" alt="DX-OS Core"></a>
   <a href="https://github.com/HouHackathon-CHP/opencity-backend"><img src="https://img.shields.io/badge/Backend-FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="Backend"></a>
-  <a href="https://github.com/HouHackathon-CHP/opencity-ai"><img src="https://img.shields.io/badge/AI-PhoBERT_%26_ASR-d97706?style=flat-square" alt="AI"></a>
+  <a href="https://github.com/HouHackathon-CHP/opencity-ai"><img src="https://img.shields.io/badge/AI-E5_%2B_PhoWhisper-d97706?style=flat-square" alt="AI"></a>
   <a href="https://github.com/HouHackathon-CHP/opencity-frontend"><img src="https://img.shields.io/badge/Web-React_19-2563eb?style=flat-square&logo=react&logoColor=white" alt="Web"></a>
   <a href="https://github.com/HouHackathon-CHP/opencity-mobile"><img src="https://img.shields.io/badge/Mobile-Kotlin-7f52ff?style=flat-square&logo=kotlin&logoColor=white" alt="Mobile"></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-0f172a?style=flat-square" alt="License"></a>
@@ -67,7 +67,7 @@ Urban digital transformation initiatives often face four recurring bottlenecks:
 **OpenCity & DX-OS** addresses these challenges on **three architectural pillars**:
 
 - **Headless Core (`DX-OS Core`):** 17-role SSO, `RS256` API Gateway, tenant-isolated PostgreSQL + SeaweedFS S3 storage, Workflow Engine, and Insight strictly decoupled from domain rules.
-- **Civic Domain & Vietnamese AI:** Closed-loop SLA report orchestration, PhoBERT Multi-Task triage and urgency scoring, Wav2Vec2 Vietnamese ASR, live WAQI sync, and OSM transit routing.
+- **Civic Domain & Vietnamese AI:** Closed-loop SLA report orchestration, E5 triage and attention scoring, PhoWhisper Vietnamese ASR, live WAQI sync, and OSM transit routing.
 - **Multi-Platform Clients (Web & Android):** 2D/3D Web Portal (60 service concepts, 23 live end-to-end flows) and native Android app with photo/GPS capture and offline drafts.
 
 > **Open-Source Notice:** Licensed under **Apache License 2.0** as a *service-hub* ecosystem powered by open datasets (OpenStreetMap, WAQI) and `[DEMO]` fixtures, without government branding or private internal integrations.
@@ -94,7 +94,7 @@ flowchart TB
 
     subgraph Domain["Layer 2 — Civic Domain & AI"]
         API["opencity-backend\nFastAPI + SQLite + WAQI/OSM"]
-        AI["opencity-ai\nPhoBERT + Wav2Vec2 ASR"]
+        AI["opencity-ai\nE5 + PhoWhisper ASR"]
     end
 
     subgraph CoreServices["Layer 1 — Core Services (Internal)"]
@@ -132,7 +132,7 @@ sequenceDiagram
     actor Citizen as Citizen (Web / Android)
     participant GW as API Gateway (dxos-core)
     participant API as opencity-backend
-    participant AI as opencity-ai (PhoBERT / ASR)
+    participant AI as opencity-ai (E5 / PhoWhisper)
     participant Core as Data (S3) & Workflow
 
     Citizen->>GW: Submit report + Photo (<=10MB) + GPS (Bearer JWT)
@@ -146,8 +146,8 @@ sequenceDiagram
 ```
 
 #### 4. Dedicated Vietnamese AI (`opencity-ai`)
-- **PhoBERT Multi-Task (`vinai/phobert-base-v2`):** Runs a single shared backbone (pre-trained on 20GB of Vietnamese text) with **3 parallel output heads** (4-unit triage, 3-level urgency, semantic + Haversine GPS duplicate detection) to minimize RAM/GPU overhead.
-- **Wav2Vec2 Vietnamese ASR:** Pre-trained on 13,000 hours of Vietnamese speech (Apache 2.0), supporting `WebM`, `WAV`, `MP3`, `OGG`, and `M4A` for hands-free voice reporting.
+- **Multilingual E5 Small (`intfloat/multilingual-e5-small`, MIT):** Runs on CPU through ONNX Runtime; encodes text to rank target units, suggest an attention level and detect semantic + Haversine GPS duplicates.
+- **PhoWhisper Tiny (`vinai/PhoWhisper-tiny`, BSD-3-Clause):** Vietnamese speech recognition on CPU, taking WAV PCM files for hands-free voice reporting. Receipts are read aloud by **VieNeu-TTS v3 Nano** on GPU hosts.
 
 ---
 
@@ -211,7 +211,7 @@ opencity-backend/
 
 ![Python](https://img.shields.io/badge/Python_3.11+-3776AB?logo=python&logoColor=white&style=flat-square)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white&style=flat-square)
-![HuggingFace](https://img.shields.io/badge/PhoBERT_v2_+_Wav2Vec2-FFD21E?logo=huggingface&logoColor=black&style=flat-square)
+![HuggingFace](https://img.shields.io/badge/E5_+_PhoWhisper-FFD21E?logo=huggingface&logoColor=black&style=flat-square)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white&style=flat-square)
 
 Vietnamese NLP Multi-Task & Speech Recognition (Apache-2.0 / MIT / BSD), supporting CUDA GPU & CPU fallback and `WebM`, `WAV`, `MP3`, `OGG`, `M4A` audio.
@@ -220,14 +220,14 @@ Vietnamese NLP Multi-Task & Speech Recognition (Apache-2.0 / MIT / BSD), support
 opencity-ai/
 ├─ app/main.py       FastAPI entrypoint + built-in ASR test UI at GET /
 ├─ app/api/routes/   GET /health, POST /analyze, voice-transcribe
-├─ app/services/     PhoBERT Multi-Task & Wav2Vec2 Vietnamese ASR
+├─ app/services/     E5 triage, PhoWhisper ASR & VieNeu TTS
 └─ scripts/          check_direct_licenses.py
 ```
 
 - **Head 1 (Unit Triage):** Maps 12 civic incident categories to 4 units (`infrastructure`, `environment`, `transport`, `intake`).
 - **Head 2 (Urgency Scoring):** Detects hazardous reports (`high`, `normal`, `low`).
 - **Head 3 (Duplicate Detection):** L2-Normalized Sentence Embeddings + Haversine GPS distance + time delta.
-- **Wav2Vec2 Vietnamese ASR:** Transcribes voice recordings to Vietnamese text with suggested title & category.
+- **PhoWhisper ASR:** Transcribes voice recordings to Vietnamese text with suggested title & category.
 
 ---
 
@@ -323,7 +323,7 @@ flowchart TB
     subgraph StorageAI["3. Storage & AI"]
         SQLITE[("SQLite\nwards / bus / aqi")]
         CORE[("DX-OS Core\nPostgreSQL + SeaweedFS S3")]
-        AI_DATA["OpenCity AI\nPhoBERT + Wav2Vec2"]
+        AI_DATA["OpenCity AI\nE5 + PhoWhisper"]
     end
 
     OSM -->|GeoJSON| INIT
@@ -353,7 +353,7 @@ flowchart TB
 | Feature | Description |
 | --- | --- |
 | **60-Concept Service Catalog** | Organized into 12 categories with diacritic-insensitive search, local favorites, and 23 end-to-end live services |
-| **Field Reporting & Hotspot Map** | Submit reports with photos, GPS pin, or voice input (Wav2Vec2 ASR), plus local offline drafts on Android |
+| **Field Reporting & Hotspot Map** | Submit reports with photos, GPS pin, or voice input (PhoWhisper ASR), plus local offline drafts on Android |
 | **Air Quality Monitoring (`/air-quality`)** | Live VN-AQI, $\text{PM}_{2.5}$, $\text{PM}_{10}$, and 24h history charts across 7 Hanoi stations with QCVN health guidance |
 | **126 Wards Map (`/ward-map`)** | 2D/3D toggle, boundary highlighting, district/ward search, and local office contact details |
 | **Bus & Walk Routing (`/bus-search`)** | Search 184 routes and 5,052 stops, direct/transfer pathfinding, walk directions, and $\text{CO}_2$ savings |
@@ -365,7 +365,7 @@ flowchart TB
 | --- | --- |
 | **17-Role RBAC** | `admin`, `reports_dispatcher`, `reports_operator` (scoped by `unit_id`: `infrastructure`, `environment`, `transport`, `intake`), plus 13 module-specific operator roles |
 | **SLA Dashboard (`/reports/dashboard`)** | Real-time tracking of submitted, active, due-within-24h, and overdue reports across units |
-| **AI Triage Suggestions** | `/reports/{id}/triage-suggestion` combines Insight & PhoBERT to rank target units and flag GPS duplicates |
+| **AI Triage Suggestions** | `/reports/{id}/triage-suggestion` combines Insight & E5 to rank target units and flag GPS duplicates |
 | **Environment & Ward Governance** | Add/edit/hide monitoring stations, trigger instant WAQI sync, issue pollution alerts, and update 126 ward profiles |
 
 ---
@@ -386,7 +386,7 @@ flowchart TB
 <summary><b>Layer 2 — OpenCity Backend & OpenCity AI</b></summary>
 
 - **Backend API:** Python `3.12`, FastAPI `0.158`, Pydantic v2, `httpx`, SQLite (`wards.sqlite3`, `opencity.db`), GeoJSON (`126` wards, `184` bus routes / `5,052` stops, tourism/heritage)
-- **AI Microservice:** Python `3.11+`, FastAPI, PyTorch, HuggingFace Transformers (`vinai/phobert-base-v2`, `Wav2Vec2 Vietnamese`), Haversine geospatial deduplication
+- **AI Microservice:** Python `3.11+`, FastAPI, ONNX Runtime, HuggingFace (`intfloat/multilingual-e5-small`, `vinai/PhoWhisper-tiny`, VieNeu-TTS), Haversine geospatial deduplication
 - **Testing & Audit:** `pytest`, `smoke.py`, `smoke_app.py`, `seed_dashboard_demo.py`, `scripts/check_direct_licenses.py`
 
 </details>
@@ -578,7 +578,7 @@ You may obtain a copy of the License at
 - **Keycloak** — OIDC / PKCE identity and RBAC management
 - **FastAPI & Pydantic** — High-performance API framework for Core, Backend & AI
 - **PostgreSQL & SeaweedFS** — Relational database & S3-compatible object storage
-- **VinAI PhoBERT (`vinai/phobert-base-v2`) & Wav2Vec2 Vietnamese** — Vietnamese NLP & speech recognition models
+- **Multilingual E5 Small (`intfloat/multilingual-e5-small`), VinAI PhoWhisper Tiny & VieNeu-TTS** — Vietnamese NLP & speech recognition models
 - **React 19, TypeScript, Vite & MapLibre GL JS / Native** — 2D/3D Web & mobile GIS mapping
 - **OpenStreetMap & WAQI (`api.waqi.info`)** — Public transit & live air-quality telemetry
 - **MkDocs & Material for MkDocs** — Technical documentation publishing
