@@ -1,18 +1,9 @@
 <!--
-  Copyright 2026 HouHackathon-CHP
-
-  Licensed under the Apache License, Version 2.0 (the "License");
-  you may not use this file except in compliance with the License.
-  You may obtain a copy of the License at
-
-      http://www.apache.org/licenses/LICENSE-2.0
-
-  Unless required by applicable law or agreed to in writing, software
-  distributed under the License is distributed on an "AS IS" BASIS,
-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  See the License for the specific language governing permissions and
-  limitations under the License.
+  SPDX-FileCopyrightText: 2026 HouHackathon-CHP
+  SPDX-License-Identifier: Apache-2.0
 -->
+
+<!-- REUSE-IgnoreStart -->
 
 <div align="center">
 
@@ -66,7 +57,7 @@ Urban digital transformation initiatives often face four recurring bottlenecks:
 
 **OpenCity & DX-OS** addresses these challenges on **three architectural pillars**:
 
-- **Headless Core (`DX-OS Core`):** 17-role SSO, `RS256` API Gateway, tenant-isolated PostgreSQL + SeaweedFS S3 storage, Workflow Engine, and Insight strictly decoupled from domain rules.
+- **Headless Core (`DX-OS Core`):** 17-role SSO, `RS256` API Gateway, tenant-isolated PostgreSQL + SeaweedFS S3 storage, and Workflow Engine strictly decoupled from domain rules.
 - **Civic Domain & Vietnamese AI:** Closed-loop SLA report orchestration, E5 triage and attention scoring, PhoWhisper Vietnamese ASR, live WAQI sync, and OSM transit routing.
 - **Multi-Platform Clients (Web & Android):** 2D/3D Web Portal (60 service concepts, 23 live end-to-end flows) and native Android app with photo/GPS capture and offline drafts.
 
@@ -100,7 +91,6 @@ flowchart TB
     subgraph CoreServices["Layer 1 — Core Services (Internal)"]
         DATA["Data Service\nPostgreSQL 16 + S3"]
         WF["Workflow Engine\nState-Graph + Audit"]
-        INS["Insight Service\nNaive Bayes + TF-IDF"]
     end
 
     WEB -->|1. Sign in OIDC| KC
@@ -110,7 +100,6 @@ flowchart TB
     API <-->|5. NLP & ASR| AI
     API -->|6. Persist DB & S3| DATA
     API -->|7. State-Graph| WF
-    API -->|8. Triage Hint| INS
 ```
 
 ### Key Architectural Highlights
@@ -169,7 +158,6 @@ dxos-core/
 ├─ gateway/    FastAPI + PyJWT RS256 + CORS + Public GET
 ├─ data/       FastAPI + SQLAlchemy + SeaweedFS S3 (dxos_data)
 ├─ workflow/   JSON State-Graph Engine (dxos_workflow)
-├─ insight/    Multinomial Naive Bayes + TF-IDF Cosine
 └─ scripts/    smoke.py & check_direct_licenses.py
 ```
 
@@ -365,7 +353,7 @@ flowchart TB
 | --- | --- |
 | **17-Role RBAC** | `admin`, `reports_dispatcher`, `reports_operator` (scoped by `unit_id`: `infrastructure`, `environment`, `transport`, `intake`), plus 13 module-specific operator roles |
 | **SLA Dashboard (`/reports/dashboard`)** | Real-time tracking of submitted, active, due-within-24h, and overdue reports across units |
-| **AI Triage Suggestions** | `/reports/{id}/triage-suggestion` combines Insight & E5 to rank target units and flag GPS duplicates |
+| **AI Triage Suggestions** | `/reports/{id}/triage-suggestion` uses E5 (`opencity-ai`) to rank target units and flag GPS duplicates |
 | **Environment & Ward Governance** | Add/edit/hide monitoring stations, trigger instant WAQI sync, issue pollution alerts, and update 126 ward profiles |
 
 ---
@@ -373,12 +361,12 @@ flowchart TB
 ## Detailed Tech Stack
 
 <details>
-<summary><b>Layer 1 — DX-OS Core (Keycloak, API Gateway, Data, Workflow, Insight)</b></summary>
+<summary><b>Layer 1 — DX-OS Core (Keycloak, API Gateway, Data, Workflow)</b></summary>
 
 - **Identity & SSO:** Keycloak `26.4.0`, PostgreSQL (`dxos_identity`), OIDC Authorization Code + PKCE `S256` (`dxos-web`, `dxos-mobile`, `dxos-cli`)
 - **API Gateway:** Python `3.12`, FastAPI, Uvicorn, `httpx`, `PyJWT` (`RS256` JWKS verification), CORS, `PUBLIC_GET_ROUTES`, `EXTRA_UPSTREAMS`
 - **Data & Object Storage:** FastAPI, SQLAlchemy, PostgreSQL `16` (`dxos_data`), `boto3`, SeaweedFS `4.48` (S3 bucket `dxos-objects`)
-- **Workflow & Insight:** FastAPI, PostgreSQL (`dxos_workflow`), JSON State-Graph (`definitions/report-handling.json`), Multinomial Naive Bayes + TF-IDF Cosine
+- **Workflow:** FastAPI, PostgreSQL (`dxos_workflow`), JSON State-Graph (`definitions/report-handling.json`)
 
 </details>
 
@@ -451,6 +439,22 @@ Interactive API docs are available at `http://localhost:8000/api/opencity/docs` 
 ---
 
 ## Quick Start (Local Stack)
+
+### One-Command Setup
+
+You only need **git** and **Docker Compose 2.20+**. The script clones the four repositories side by side and starts the core, backend, AI and web (<http://localhost:3000>):
+
+```sh
+# Linux / macOS
+curl -fsSL https://raw.githubusercontent.com/HouHackathon-CHP/dxos-core/main/scripts/bootstrap.sh | sh
+```
+
+```powershell
+# Windows PowerShell
+irm https://raw.githubusercontent.com/HouHackathon-CHP/dxos-core/main/scripts/bootstrap.ps1 | iex
+```
+
+The steps below are for running each part separately.
 
 ### Prerequisites
 - **Docker Desktop / Docker Engine** (Linux containers)
@@ -637,3 +641,5 @@ Read `CONTRIBUTING.md` in each repository to get started, or reach us at **[hotr
 *Built by **HouHackathon-CHP** &bull; Hanoi Open University (FITHOU) &bull; OLP 2026*
 
 </div>
+
+<!-- REUSE-IgnoreEnd -->

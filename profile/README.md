@@ -1,18 +1,9 @@
 <!--
-  Copyright 2026 HouHackathon-CHP
-
-  Licensed under the Apache License, Version 2.0 (the "License");
-  you may not use this file except in compliance with the License.
-  You may obtain a copy of the License at
-
-      http://www.apache.org/licenses/LICENSE-2.0
-
-  Unless required by applicable law or agreed to in writing, software
-  distributed under the License is distributed on an "AS IS" BASIS,
-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  See the License for the specific language governing permissions and
-  limitations under the License.
+  SPDX-FileCopyrightText: 2026 HouHackathon-CHP
+  SPDX-License-Identifier: Apache-2.0
 -->
+
+<!-- REUSE-IgnoreStart -->
 
 <div align="center">
 
@@ -66,7 +57,7 @@ Quá trình chuyển đổi số đô thị tại nhiều địa phương thư�
 
 **OpenCity & DX-OS** giải quyết triệt để các bài toán trên dựa trên **3 trụ cột kiến trúc**:
 
-- **Hạ Tầng Lõi Headless (`DX-OS Core`):** Định danh SSO 17 vai trò, API Gateway `RS256`, lưu trữ PostgreSQL + SeaweedFS S3, Workflow Engine và Insight độc lập hoàn toàn với nghiệp vụ.
+- **Hạ Tầng Lõi Headless (`DX-OS Core`):** Định danh SSO 17 vai trò, API Gateway `RS256`, lưu trữ PostgreSQL + SeaweedFS S3, và Workflow Engine độc lập hoàn toàn với nghiệp vụ.
 - **Nghiệp Vụ Đô Thị & AI Tiếng Việt:** Điều phối phản ánh SLA khép kín, phân loại và chấm mức độ khẩn cấp bằng Multilingual E5, chuyển giọng nói thành văn bản (PhoWhisper ASR), đồng bộ WAQI & OSM.
 - **Trải Nghiệm Đa Nền Tảng (Web & Android):** Cổng Web 2D/3D (60 khái niệm dịch vụ, 23 luồng end-to-end) và ứng dụng Android bản địa hỗ trợ gửi ảnh/GPS, bản nháp offline.
 
@@ -100,7 +91,6 @@ flowchart TB
     subgraph CoreServices["Lớp 1 — Dịch vụ Lõi (Nội bộ)"]
         DATA["Data Service\nPostgreSQL 16 + S3"]
         WF["Workflow Engine\nState-Graph + Audit"]
-        INS["Insight Service\nNaive Bayes + TF-IDF"]
     end
 
     WEB -->|1. Đăng nhập OIDC| KC
@@ -110,7 +100,6 @@ flowchart TB
     API <-->|5. NLP & ASR| AI
     API -->|6. Lưu DB & S3| DATA
     API -->|7. Trạng thái| WF
-    API -->|8. Gợi ý| INS
 ```
 
 ### Điểm Độc Đáo Trong Thiết Kế
@@ -169,7 +158,6 @@ dxos-core/
 ├─ gateway/    FastAPI + PyJWT RS256 + CORS + Public GET
 ├─ data/       FastAPI + SQLAlchemy + SeaweedFS S3 (dxos_data)
 ├─ workflow/   JSON State-Graph Engine (dxos_workflow)
-├─ insight/    Multinomial Naive Bayes + TF-IDF Cosine
 └─ scripts/    smoke.py & check_direct_licenses.py
 ```
 
@@ -365,7 +353,7 @@ flowchart TB
 | --- | --- |
 | **Phân quyền RBAC 17 Vai trò** | `admin`, `reports_dispatcher`, `reports_operator` (theo `unit_id`: `infrastructure`, `environment`, `transport`, `intake`) cùng 13 vai trò chuyên trách từng phân hệ |
 | **SLA Dashboard (`/reports/dashboard`)** | Thống kê thời gian thực hồ sơ mới, đang xử lý, sắp đến hạn 24h, quá hạn và tải công việc của từng đơn vị |
-| **Gợi ý Phân luồng AI** | Endpoint `/reports/{id}/triage-suggestion` kết hợp Insight & E5 để xếp hạng đơn vị thụ lý và cảnh báo trùng lặp GPS |
+| **Gợi ý Phân luồng AI** | Endpoint `/reports/{id}/triage-suggestion` dùng E5 (`opencity-ai`) để xếp hạng đơn vị thụ lý và cảnh báo trùng lặp GPS |
 | **Quản trị Môi trường & Địa bàn** | Thêm/sửa/ẩn trạm quan trắc, kích hoạt đồng bộ WAQI tức thì, phát cảnh báo ô nhiễm và cập nhật hồ sơ 126 xã/phường |
 
 ---
@@ -373,12 +361,12 @@ flowchart TB
 ## Tech Stack Chi Tiết
 
 <details>
-<summary><b>Lớp 1 — DX-OS Core (Keycloak, API Gateway, Data, Workflow, Insight)</b></summary>
+<summary><b>Lớp 1 — DX-OS Core (Keycloak, API Gateway, Data, Workflow)</b></summary>
 
 - **Identity & SSO:** Keycloak `26.4.0`, PostgreSQL (`dxos_identity`), OIDC Authorization Code + PKCE `S256` (`dxos-web`, `dxos-mobile`, `dxos-cli`)
 - **API Gateway:** Python `3.12`, FastAPI, Uvicorn, `httpx`, `PyJWT` (`RS256` JWKS verification), CORS, `PUBLIC_GET_ROUTES`, `EXTRA_UPSTREAMS`
 - **Data & Object Storage:** FastAPI, SQLAlchemy, PostgreSQL `16` (`dxos_data`), `boto3`, SeaweedFS `4.48` (S3 bucket `dxos-objects`)
-- **Workflow & Insight:** FastAPI, PostgreSQL (`dxos_workflow`), JSON State-Graph (`definitions/report-handling.json`), Multinomial Naive Bayes + TF-IDF Cosine
+- **Workflow:** FastAPI, PostgreSQL (`dxos_workflow`), JSON State-Graph (`definitions/report-handling.json`)
 
 </details>
 
@@ -451,6 +439,22 @@ Tài liệu tương tác đầy đủ có tại `http://localhost:8000/api/openc
 ---
 
 ## Hướng Dẫn Bắt Đầu Nhanh (Local Stack)
+
+### Dựng Toàn Bộ Bằng 1 Lệnh
+
+Chỉ cần **git** và **Docker Compose 2.20+**. Script tải 4 repo cạnh nhau, rồi dựng lõi, backend, AI và web (<http://localhost:3000>):
+
+```sh
+# Linux / macOS
+curl -fsSL https://raw.githubusercontent.com/HouHackathon-CHP/dxos-core/main/scripts/bootstrap.sh | sh
+```
+
+```powershell
+# Windows PowerShell
+irm https://raw.githubusercontent.com/HouHackathon-CHP/dxos-core/main/scripts/bootstrap.ps1 | iex
+```
+
+Các bước dưới đây dành cho ai muốn chạy từng phần riêng.
 
 ### Yêu Cầu Hệ Thống
 - **Docker Desktop / Docker Engine** (Linux containers)
@@ -637,3 +641,5 @@ Vui lòng đọc tệp `CONTRIBUTING.md` trong từng repository để bắt đ�
 *Phát triển bởi nhóm **HouHackathon-CHP** &bull; Trường Đại học Mở Hà Nội (FITHOU) &bull; OLP 2026*
 
 </div>
+
+<!-- REUSE-IgnoreEnd -->
