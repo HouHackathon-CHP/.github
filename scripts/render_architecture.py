@@ -1,181 +1,290 @@
 # SPDX-FileCopyrightText: 2026 HouHackathon-CHP
 # SPDX-License-Identifier: Apache-2.0
-"""Render bilingual architecture SVGs from one editable layout (stdlib only)."""
+"""Build bilingual architecture posters and GIFs from a single scene."""
 
 import argparse
-from html import escape
+import hashlib
 from pathlib import Path
+import xml.etree.ElementTree as ET
+
+from PIL import Image
+
+from diagram_scene import INK, MUTED, Scene, save_animation
 
 ROOT = Path(__file__).resolve().parents[1]
+WIDTH, HEIGHT = 1600, 1104
+BLUE, TEAL, AMBER, PURPLE = "#4e80b3", "#318e83", "#be8732", "#8c6cba"
 
 COPY = {
     "vi": {
-        "title": "Một nền tảng. Hai cách xây ứng dụng.",
-        "subtitle": "Kiến trúc logic của DX-OS Core, OpenCity và ProcureFlow",
-        "city_tag": "ỨNG DỤNG CÓ BACKEND RIÊNG", "city_sub": "Dịch vụ đô thị cho công dân và cán bộ",
-        "city_lines": ["Web React · Android Kotlin / Compose", "Backend FastAPI · SQLite nghiệp vụ", "Phản ánh · bản đồ · AQI · giao thông"],
-        "proc_tag": "GÓI NGHIỆP VỤ ĐỘC LẬP", "proc_sub": "Đề nghị mua sắm và phê duyệt nội bộ",
-        "proc_lines": ["Portal riêng · manifest · form · role · BPMN", "Ngân sách → duyệt → mua → nghiệm thu", "Chạy với Core, không phụ thuộc OpenCity"],
-        "city_edge": "UI ↔ Gateway ↔ backend", "city_edge2": "Backend → Core theo scope", "proc_edge": "Cài gói + tạo hồ sơ / task",
-        "core_sub": "API & runtime dùng chung", "gateway_sub": "JWT · tenant · role · scope · public allowlist",
-        "identity": "Định danh", "identity_lines": ["Keycloak · SSO / RBAC", "OIDC + PKCE", "Tenant từ danh tính"],
-        "data": "Data Service", "data_lines": ["Records · objects", "Registry · audit", "Archive · analytics"],
-        "workflow": "Workflow & Packages", "workflow_lines": ["Form · hồ sơ · task", "Flowable BPMN", "JSON legacy"],
-        "intelligence": "Năng lực AI", "intelligence_lines": ["Phân loại dùng chung", "Hợp đồng chuẩn hóa", "Audit input / output"],
-        "storage": "LƯU TRỮ VÀ KIỂM CHỨNG", "pg_lines": ["Identity · Data · Workflow", "Dữ liệu tác nghiệp theo tenant"],
-        "s3_lines": ["API tương thích S3", "ClamAV quét trước khi lưu"],
-        "archive_lines": ["Truy vấn bằng DuckDB", "SHA-256 + chữ ký Ed25519"],
-        "provider": "PROVIDER NGOÀI CORE", "provider_sub": "Dịch vụ suy luận tách repo",
-        "e5": ["Phân loại dùng chung", "và phân luồng phản ánh"],
-        "asr": ["Nhận dạng tiếng Việt"], "tts": ["Đọc biên nhận", "tùy cấu hình model"],
-        "provider_note": ["Core gọi API phân loại.", "OpenCity còn dùng", "các API AI chuyên biệt."],
-        "auth_note": "Web / Android / portal đăng nhập trực tiếp Keycloak; các mũi tên trên mô tả luồng API chính.",
-        "ops": "VẬN HÀNH", "ops_body": "Docker Compose · GitHub Actions · backup / restore · SPDX / SBOM",
-        "foot": "Khối thể hiện trách nhiệm kiến trúc; không tương ứng một-một với repository hoặc container.",
-        "desc": "OpenCity kết nối API và ProcureFlow cài gói dùng chung Gateway, Keycloak, Data, Workflow và AI capability. Core dùng PostgreSQL, SeaweedFS/ClamAV và kho Parquet/DuckDB; AI provider chạy ngoài Core.",
+        "title": "DX-OS · Kiến trúc hệ sinh thái",
+        "subtitle": "Một lõi dùng chung — ứng dụng kết nối API & gói nghiệp vụ Plug & Play",
+        "actors": "NGƯỜI DÙNG & CLIENT",
+        "actor_cards": [
+            ["Công dân", "Web · Android", "OpenCity"],
+            ["Cán bộ / admin", "Web theo vai trò", "OpenCity"],
+            ["Nhân sự nội bộ", "Portal ProcureFlow", "Đề nghị · phê duyệt"],
+            ["Ứng dụng / CLI", "JWT / app credential", "Tích hợp theo scope"],
+        ],
+        "auth_hint": ["Web / Android / portal:", "đăng nhập Keycloak", "bằng OIDC + PKCE."],
+        "client_hint": ["Các API nghiệp vụ", "đi qua Gateway."],
+        "boundary": "KIẾN TRÚC LOGIC · RANH GIỚI TRÁCH NHIỆM",
+        "layer3": "TẦNG 3  /  ỨNG DỤNG & NGHIỆP VỤ",
+        "city": ["FastAPI backend · SQLite nghiệp vụ", "dxos.connection.v1 · kết nối API"],
+        "proc": ["Manifest · form · role · BPMN", "dxos.bizapp.v1 · không có backend riêng"],
+        "layer2": "TẦNG 2  /  NĂNG LỰC DÙNG CHUNG",
+        "shared": [("H", "Portal · vai trò"), ("P", "Form · hồ sơ · task"), ("D", "Audit · analytics"), ("I", "Phân loại tư vấn")],
+        "layer2_note": "Giao diện ở client; API và runtime ở Core",
+        "core": "TẦNG 1  /  DX-OS CORE · HEADLESS",
+        "runtime": "API & BỘ THỰC THI DÙNG CHUNG",
+        "data": ["Records · registry", "Objects · audit"],
+        "workflow": ["Gói · hồ sơ · task", "Revision theo hồ sơ"],
+        "ai": ["Adapter trong Data", "Phân loại dùng chung"],
+        "identity": ["SSO · RBAC · OIDC / PKCE", "Tenant gắn với danh tính · JWKS", "Cổng đăng nhập :8081"],
+        "pg": ["Identity · Data · Workflow", "Dữ liệu tác nghiệp theo tenant"],
+        "s3": ["Object API tương thích S3", "Tệp đính kèm & hồ sơ"],
+        "scan": "Quét trước khi lưu tệp",
+        "archive": ["Snapshot lịch sử · truy vấn phân tích", "Chuỗi băm · manifest ký Ed25519"],
+        "package": "Cài gói / metadata",
+        "provider": "AI PROVIDER NGOÀI CORE",
+        "provider_sub": "Suy luận ở repo riêng",
+        "e5": "Phân loại · phân luồng",
+        "asr": "Giọng nói → văn bản",
+        "tts": "Đọc biên nhận (tùy cấu hình)",
+        "provider_note": ["Core: API phân loại", "OpenCity: thêm API", "giọng nói & phản ánh"],
+        "sources": "DỮ LIỆU CHO OPENCITY",
+        "source_lines": ["WAQI · chất lượng không khí", "OSM · địa điểm / xe buýt", "SUMO · mô phỏng của nhóm"],
+        "source_note": ["Backend OpenCity tích hợp;", "không phải dịch vụ Core."],
+        "ai_edge": "I · gọi provider qua API",
+        "ops": "VẬN HÀNH",
+        "ops_body": "Docker Compose   ·   GitHub Actions   ·   Backup / restore   ·   SPDX / SBOM",
+        "legend_api": "Luồng API / dữ liệu", "legend_package": "Khai báo gói nghiệp vụ",
+        "foot": "Sơ đồ logic: một khối không đồng nghĩa một container hoặc repository. Chuyển động minh họa luồng, không phải telemetry thời gian thực.",
     },
     "en": {
-        "title": "One platform. Two integration models.",
-        "subtitle": "Logical architecture of DX-OS Core, OpenCity and ProcureFlow",
-        "city_tag": "APPLICATION WITH ITS OWN BACKEND", "city_sub": "Urban services for citizens and operators",
-        "city_lines": ["React web · Kotlin / Compose Android", "FastAPI backend · domain SQLite stores", "Reports · maps · air quality · transport"],
-        "proc_tag": "INDEPENDENT BUSINESS PACKAGE", "proc_sub": "Internal purchase requests and approvals",
-        "proc_lines": ["Own portal · manifest · forms · roles · BPMN", "Budget → approve → purchase → accept", "Runs on Core without OpenCity"],
-        "city_edge": "UI ↔ Gateway ↔ backend", "city_edge2": "Backend → Core with scopes", "proc_edge": "Install package + cases / tasks",
-        "core_sub": "Shared APIs & runtime", "gateway_sub": "JWT · tenant · role · scope · public allowlist",
-        "identity": "Identity", "identity_lines": ["Keycloak · SSO / RBAC", "OIDC + PKCE", "Identity-bound tenant"],
-        "data": "Data Service", "data_lines": ["Records · objects", "Registry · audit", "Archive · analytics"],
-        "workflow": "Workflow & Packages", "workflow_lines": ["Forms · cases · tasks", "Flowable BPMN", "Legacy JSON"],
-        "intelligence": "AI capability", "intelligence_lines": ["Reusable classification", "Common contract", "Input / output audit"],
-        "storage": "PERSISTENCE AND VERIFICATION", "pg_lines": ["Identity · Data · Workflow", "Tenant-scoped operational data"],
-        "s3_lines": ["S3-compatible object API", "ClamAV scans before storage"],
-        "archive_lines": ["Queried with DuckDB", "SHA-256 + Ed25519 signatures"],
-        "provider": "EXTERNAL AI PROVIDER", "provider_sub": "Inference in a separate repo",
-        "e5": ["Shared classification", "and civic report triage"],
-        "asr": ["Vietnamese speech to text"], "tts": ["Receipt read-back", "when models are configured"],
-        "provider_note": ["Core calls classification.", "OpenCity also uses", "domain-specific AI APIs."],
-        "auth_note": "Web, Android and the portal authenticate directly with Keycloak; arrows show the main API paths.",
-        "ops": "OPERATIONS", "ops_body": "Docker Compose · GitHub Actions · backup / restore · SPDX / SBOM",
-        "foot": "Boxes represent responsibilities; they do not map one-to-one to repositories or containers.",
-        "desc": "OpenCity API integration and the independent ProcureFlow package share Gateway, Keycloak, Data, Workflow and AI capability APIs. Core uses PostgreSQL, SeaweedFS/ClamAV and Parquet/DuckDB; AI inference stays outside Core.",
+        "title": "DX-OS · Ecosystem architecture",
+        "subtitle": "One shared core — API-connected applications & Plug & Play business packages",
+        "actors": "PEOPLE & CLIENTS",
+        "actor_cards": [
+            ["Citizens", "Web · Android", "OpenCity"],
+            ["Operators / admin", "Role-based web UI", "OpenCity"],
+            ["Internal staff", "ProcureFlow portal", "Request · approve"],
+            ["Apps / CLI", "JWT / app credential", "Scoped integrations"],
+        ],
+        "auth_hint": ["Web / Android / portal:", "sign in to Keycloak", "with OIDC + PKCE."],
+        "client_hint": ["Business API requests", "pass through Gateway."],
+        "boundary": "LOGICAL ARCHITECTURE · RESPONSIBILITY BOUNDARIES",
+        "layer3": "LAYER 3  /  APPLICATIONS & BUSINESS PACKAGES",
+        "city": ["FastAPI backend · domain SQLite stores", "dxos.connection.v1 · API integration"],
+        "proc": ["Manifest · forms · roles · BPMN", "dxos.bizapp.v1 · no separate backend"],
+        "layer2": "LAYER 2  /  SHARED CAPABILITIES",
+        "shared": [("H", "Portal · roles"), ("P", "Forms · cases · tasks"), ("D", "Audit · analytics"), ("I", "Advisory classification")],
+        "layer2_note": "UI in clients; shared APIs and runtime in Core",
+        "core": "LAYER 1  /  DX-OS CORE · HEADLESS",
+        "runtime": "SHARED APIs & EXECUTION RUNTIME",
+        "data": ["Records · registry", "Objects · audit"],
+        "workflow": ["Packages · cases · tasks", "Pinned case revisions"],
+        "ai": ["Adapter in Data", "Shared classification"],
+        "identity": ["SSO · RBAC · OIDC / PKCE", "Identity-bound tenant · JWKS", "Sign-in endpoint :8081"],
+        "pg": ["Identity · Data · Workflow", "Tenant-scoped operational data"],
+        "s3": ["S3-compatible object API", "Attachments & case files"],
+        "scan": "Scan before storing files",
+        "archive": ["Historical snapshots · analytics queries", "Hash chains · Ed25519-signed manifests"],
+        "package": "Package / metadata install",
+        "provider": "AI PROVIDER OUTSIDE CORE",
+        "provider_sub": "Inference in a separate repo",
+        "e5": "Classification · report triage",
+        "asr": "Vietnamese speech to text",
+        "tts": "Receipt read-back (if configured)",
+        "provider_note": ["Core: classification API", "OpenCity: also speech", "and report-specific APIs"],
+        "sources": "OPENCITY DATA SOURCES",
+        "source_lines": ["WAQI · air quality", "OSM · places / bus services", "SUMO · team simulation"],
+        "source_note": ["Integrated by OpenCity;", "outside Core services."],
+        "ai_edge": "I · provider API call",
+        "ops": "OPERATIONS",
+        "ops_body": "Docker Compose   ·   GitHub Actions   ·   Backup / restore   ·   SPDX / SBOM",
+        "legend_api": "API / data flow", "legend_package": "Declarative business package",
+        "foot": "Logical diagram: boxes do not map one-to-one to containers or repositories. Motion illustrates paths; it is not live telemetry.",
     },
 }
 
 
-def render(language):
-    words = COPY[language]
-    out = [f'''<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1136" viewBox="0 0 1280 1136" role="img" aria-labelledby="title desc" lang="{language}">
-<!-- SPDX-FileCopyrightText: 2026 HouHackathon-CHP
-     SPDX-License-Identifier: Apache-2.0 -->
-<title id="title">{escape(words['subtitle'])}</title><desc id="desc">{escape(words['desc'])}</desc>
-<defs>
- <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker>
- <marker id="blue-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/></marker>
-</defs>
-<style>text{{font-family:Inter,"Segoe UI",Arial,sans-serif;fill:#172b43}}.muted{{fill:#53657e}}.mono{{font-family:ui-monospace,"Cascadia Code",Consolas,monospace}}.edge{{fill:none;stroke:#64748b;stroke-width:2;marker-end:url(#arrow)}}.provider-edge{{fill:none;stroke:#2563eb;stroke-width:2;stroke-dasharray:5 4;marker-end:url(#blue-arrow)}}</style>
-<rect width="1280" height="1136" rx="24" fill="#fff"/>''']
+def build_scene(language):
+    t = COPY[language]
+    s = Scene(WIDTH, HEIGHT, t["title"], t["subtitle"] + ". " + t["foot"], language)
+    s.rect(0, 0, WIDTH, HEIGHT, "#ffffff", radius=0)
+    s.text(24, 29, "HOUHACKATHON–CHP  /  SYSTEM OVERVIEW", 13, True, MUTED)
+    s.text(24, 69, t["title"], 31, True)
+    s.text(24, 94, t["subtitle"], 16, color=MUTED)
+    for index, (letter, color, fill) in enumerate((("H", BLUE, "#e9f2fc"), ("P", TEAL, "#e6f5ef"), ("D", AMBER, "#fff5dc"), ("I", PURPLE, "#f2ecfb"))):
+        x = 1370 + 52*index
+        s.rect(x, 29, 42, 42, fill, radius=12)
+        s.text(x+21, 57, letter, 22, True, color, "middle")
 
-    def rect(x, y, w, h, fill, stroke=None, radius=14, dash=None):
-        out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radius}" fill="{fill}"'
-                   + (f' stroke="{stroke}" stroke-width="1.3"' if stroke else '')
-                   + (f' stroke-dasharray="{dash}"' if dash else '') + '/>')
+    # Left-side clients. Authentication and business API routes are distinct.
+    s.rect(14, 110, 208, 528, "#fafbfd", "#c6d1df", dash=True)
+    s.text(28, 135, t["actors"], 13, True, MUTED, max_width=180)
+    for index, card in enumerate(t["actor_cards"]):
+        y = 150 + 122*index
+        s.rect(26, y, 184, 100, "#ffffff", "#c6d4e2", radius=10)
+        s.rect(26, y+12, 4, 30, (BLUE, BLUE, TEAL, MUTED)[index], radius=2)
+        s.text(40, y+29, card[0], 17, True, max_width=158)
+        s.lines(40, y+56, card[1:], 14, 23, max_width=158)
+        s.line(((210, y+50), (248, y+50)), (BLUE, BLUE, TEAL, MUTED)[index], arrow=True, animate=True)
+    s.lines(26, 683, t["auth_hint"], 15, 25, max_width=188)
+    s.lines(26, 788, t["client_hint"], 15, 25, max_width=188)
+    s.line(((118, 638), (228, 638), (228, 946), (418, 946), (418, 894), (470, 894)), PURPLE, dash=True, arrow=True, animate=True)
+    s.text(265, 973, "OIDC + PKCE", 13, True, PURPLE)
 
-    def text(x, y, value, size=16, weight=400, color=None, cls=None, anchor=None):
-        out.append(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}"'
-                   + (f' style="fill:{color}"' if color else '') + (f' class="{cls}"' if cls else '')
-                   + (f' text-anchor="{anchor}"' if anchor else '') + f'>{escape(value)}</text>')
+    # Tall API gateway, inspired by a conventional edge-column architecture layout.
+    s.rect(248, 144, 144, 792, "#e3f3f1", "#6faaa3", radius=13)
+    s.ellipse(301, 175, 38, 38, "#ffffff", "#79aba6")
+    s.text(320, 201, "↔", 24, True, TEAL, "middle")
+    s.text(320, 247, "API", 25, True, TEAL, "middle")
+    s.text(320, 276, "GATEWAY", 21, True, TEAL, "middle")
+    s.text(320, 304, "FastAPI", 16, color=TEAL, anchor="middle")
+    for y, heading, detail in ((344, "JWT / JWKS", "Authentication"), (420, "RBAC · tenant", "Authorization"), (496, "App scopes", "Credentials"), (572, "Public GET", "Allowlist")):
+        s.rect(261, y, 118, 60, "#f8fdfc", "#c2deda", radius=8)
+        s.text(320, y+25, heading, 14.5, True, TEAL, "middle", max_width=110)
+        s.text(320, y+46, detail, 12, color=MUTED, anchor="middle")
+    s.lines(263, 700, ["/api/opencity", "/api/apps", "/api/data", "/api/…"], 14.5, 28, TEAL, max_width=118)
+    s.line(((264, 840), (376, 840)), "#aacfc9")
+    s.text(320, 873, "API endpoint", 13, color=TEAL, anchor="middle")
+    s.text(320, 902, ":8000", 22, True, TEAL, "middle")
 
-    def lines(x, y, values, size=16, gap=25, color="#53657e"):
-        for index, value in enumerate(values):
-            text(x, y + gap * index, value, size=size, color=color)
+    # Groups describe architectural layers, not physical deployment containers.
+    s.rect(428, 110, 886, 852, "#ffffff", "#b6c7d4", dash=True)
+    s.text(448, 133, t["boundary"], 13, True, MUTED, max_width=846)
+    s.rect(450, 150, 842, 134, "#fff9e9", "#d9bd76")
+    s.text(470, 176, t["layer3"], 15, True, "#92702a", max_width=800)
+    for x, w, title, body, accent in ((470, 350, "OpenCity", t["city"], BLUE), (850, 422, "ProcureFlow", t["proc"], TEAL)):
+        s.rect(x, 190, w, 78, "#ffffff", "#dccfae", radius=9)
+        s.text(x+14, 214, title, 20, True, accent)
+        s.lines(x+14, 237, body, 14, 21, max_width=w-28)
+    s.line(((392, 228), (470, 228)), BLUE, arrow=True, animate=True)
+    s.text(404, 216, "API", 12, True, BLUE)
 
-    def path(value, cls="edge", double=False):
-        out.append(f'<path d="{value}" class="{cls}"' + (' marker-start="url(#arrow)"' if double else '') + '/>')
+    s.rect(450, 308, 842, 112, "#eaf3fd", "#a8c8e8")
+    s.text(470, 334, t["layer2"], 15, True, "#426b9b", max_width=800)
+    s.text(1272, 407, t["layer2_note"], 12, color="#5d7b9b", anchor="end")
+    for index, (letter, label) in enumerate(t["shared"]):
+        x = 470 + index*204
+        s.rect(x, 347, 190, 40, "#ffffff", "#c4d9ee", radius=8)
+        s.text(x+13, 373, letter, 18, True, BLUE)
+        s.text(x+38, 372, label, 13, True, "#48688c", max_width=145)
 
-    text(32, 58, words["title"], 34, 700)
-    text(32, 91, words["subtitle"], 18, color="#64748b")
-    for x, title, category, subtitle, body, fill, border, accent in (
-        (32, "OpenCity", words["city_tag"], words["city_sub"], words["city_lines"], "#f0f6ff", "#c5d8f4", "#1d4ed8"),
-        (524, "ProcureFlow", words["proc_tag"], words["proc_sub"], words["proc_lines"], "#eef8f3", "#bdded1", "#146c50"),
+    s.rect(450, 444, 842, 492, "#eaf6f0", "#91bea7")
+    s.text(470, 472, t["core"], 17, True, "#38745b", max_width=800)
+    s.rect(470, 494, 390, 264, "#fff9ed", "#dca855")
+    s.text(486, 520, t["runtime"], 14, True, "#a57128", max_width=358)
+    for x, y, w, h, title, body, fill, border, accent in (
+        (486, 540, 174, 90, "Data Service", t["data"], "#ffffff", "#dbba86", INK),
+        (676, 540, 168, 90, "Workflow", t["workflow"], "#ffffff", "#dbba86", INK),
+        (486, 654, 174, 80, "AI capability", t["ai"], "#f7f1fc", "#c9b7e0", PURPLE),
+        (676, 654, 168, 80, "Flowable", ["BPMN · SLA timer"], "#ffffff", "#dbba86", INK),
     ):
-        rect(x, 140, 472 if x == 524 else 468, 202, fill, border)
-        text(x + 22, 169, category, 12, 700, accent)
-        text(x + 22, 205, title, 28, 700)
-        text(x + 22, 232, subtitle, 17, 500)
-        lines(x + 22, 263, body, 16, 25)
+        s.rect(x, y, w, h, fill, border, radius=8)
+        s.text(x+12, y+25, title, 17, True, accent, max_width=w-24)
+        s.lines(x+12, y+49, body, 13, 21, max_width=w-24)
 
-    # The provider is explicitly outside the Core boundary.
-    rect(1020, 140, 228, 588, "#f4f1fc", "#d6c9ee", dash="6 4")
-    text(1038, 169, words["provider"], 12, 700, "#7052a0")
-    text(1038, 205, "opencity-ai", 25, 700)
-    text(1038, 232, words["provider_sub"], 13.5, color="#675e7c")
-    for y, name, body in ((284, "E5 Small", words["e5"]), (401, "PhoWhisper Tiny", words["asr"]), (492, "VieNeu-TTS", words["tts"])):
-        out.append(f'<path d="M1038 {y-27}H1230" stroke="#ddd4eb"/>')
-        text(1038, y, name, 19, 650)
-        lines(1038, y + 28, body, 14.5, 23, "#675e7c")
-    lines(1038, 644, words["provider_note"], 14, 23, "#675e7c")
+    # API routes and a distinct dashed package-install route.
+    s.line(((392, 585), (486, 585)), TEAL, arrow=True, animate=True)
+    s.line(((392, 642), (668, 642), (668, 585), (676, 585)), TEAL, arrow=True, animate=True)
+    s.text(405, 629, "/api/apps", 12, True, TEAL)
+    s.line(((392, 696), (486, 696)), PURPLE, arrow=True, animate=True)
+    s.line(((760, 630), (760, 654)), AMBER, arrow=True, animate=True)
+    s.line(((1272, 228), (1302, 228), (1302, 484), (878, 484), (878, 528), (760, 528), (760, 540)), AMBER, dash=True, arrow=True, animate=True)
+    s.rect(1010, 462, 266, 20, "#eaf6f0", radius=0)
+    s.text(1270, 477, t["package"], 12, True, AMBER, "end", max_width=258)
 
-    rect(32, 390, 964, 568, "#f7f9fc", "#d4deea", 20)
-    text(56, 422, "DX-OS CORE", 22, 750)
-    text(972, 421, words["core_sub"], 15, 500, "#64748b", anchor="end")
-    path("M266 342V446", double=True)
-    path("M760 342V446")
-    text(280, 370, words["city_edge"], 13, 500, "#1d4ed8")
-    text(280, 390, words["city_edge2"], 12, 400, "#53657e")
-    text(774, 373, words["proc_edge"], 13, 500, "#146c50")
-    rect(56, 446, 916, 80, "#172b43", radius=12)
-    text(78, 477, "API GATEWAY", 20, 750, "#fff")
-    text(949, 477, words["gateway_sub"], 14, 400, "#cbd8e9", anchor="end")
-    text(78, 505, "/api/opencity    /api/apps    /api/connections    /api/intelligence    /api/analytics", 12.5, 400, "#cfddf0", cls="mono")
+    # Storage is a separate visual column; these links aggregate runtime responsibilities.
+    s.cylinder(906, 494, 366, 104, "PostgreSQL 16", t["pg"], "#fff2cb", "#c4a256")
+    s.cylinder(906, 620, 366, 104, "SeaweedFS · S3", t["s3"], "#fff2cb", "#c4a256")
+    s.line(((860, 546), (906, 546)), AMBER, arrow=True, animate=True)
+    s.line(((860, 672), (906, 672)), AMBER, arrow=True, animate=True)
+    s.rect(906, 748, 366, 58, "#fcebf0", "#d7a5b4", radius=9)
+    s.text(923, 772, "ClamAV", 18, True, "#a34e69")
+    s.text(923, 792, t["scan"], 14, color="#946277", max_width=330)
+    s.line(((1089, 748), (1089, 724)), "#ae7185", arrow=True, animate=True)
+    s.rect(906, 830, 366, 84, "#eff1f5", "#b4bfcc", radius=9)
+    s.text(923, 857, "Parquet  →  DuckDB", 19, True)
+    s.lines(923, 882, t["archive"], 14, 22, max_width=332)
+    s.line(((860, 748), (884, 748), (884, 872), (906, 872)), MUTED, arrow=True, animate=True)
 
-    for x, heading, body, footer in (
-        (56, words["identity"], words["identity_lines"], "Keycloak :8081"),
-        (290, words["data"], words["data_lines"], "/api/data"),
-        (524, words["workflow"], words["workflow_lines"], "/api/apps · /api/workflow"),
-        (758, words["intelligence"], words["intelligence_lines"], "/api/intelligence"),
-    ):
-        path(f"M{x+107} 526V574", double=x == 56)
-        if x == 56:
-            text(x + 118, 555, "JWKS", 11, 500, "#64748b")
-        rect(x, 574, 214, 154, "#fff", "#d5dfeb", 12)
-        text(x + 16, 605, heading, 17, 700)
-        lines(x + 16, 635, body, 15.5, 25)
-        text(x + 16, 712, footer, 10.5, 400, "#64748b", cls="mono")
-    path("M972 650H1020", cls="provider-edge")
+    s.rect(470, 782, 390, 128, "#f0eafa", "#b9a0d7")
+    s.text(488, 813, "Keycloak", 23, True, "#78579f")
+    s.lines(488, 842, t["identity"], 16, 25, "#76628e", max_width=352)
+    s.line(((392, 846), (470, 846)), PURPLE, arrow=True, animate=True)
+    s.text(404, 833, "JWKS", 12, True, PURPLE)
 
-    text(56, 774, words["storage"], 12, 750, "#64748b")
-    # Shared persistence band: responsibilities, not additional service containers.
-    for x, heading, body in (
-        (56, "PostgreSQL 16", words["pg_lines"]),
-        (368, "SeaweedFS · S3", words["s3_lines"]),
-        (680, "Parquet", words["archive_lines"]),
-    ):
-        rect(x, 792, 292, 126, "#edf2f8", "#d5dfeb", 12)
-        text(x + 18, 826, heading, 22, 650)
-        lines(x + 18, 856, body, 15, 25)
-    text(56, 944, "Data / Workflow → audit → Parquet → DuckDB", 14, 500, "#53657e", cls="mono")
-    text(32, 990, words["auth_note"], 14, color="#53657e")
-    rect(32, 1014, 1216, 64, "#f6f3eb", "#e4ddcd", 12)
-    text(54, 1053, words["ops"], 13, 750, "#7e6537")
-    text(1230, 1053, words["ops_body"], 16, 450, "#665a43", anchor="end")
-    text(32, 1110, words["foot"], 13, color="#64748b")
-    out.append("</svg>\n")
-    return "\n".join(out)
+    # Sources belong to OpenCity, not to the headless Core.
+    s.rect(1350, 150, 226, 222, "#f7f9fc", "#bac9d9", dash=True)
+    s.text(1364, 178, t["sources"], 12, True, MUTED, max_width=198)
+    s.lines(1364, 216, t["source_lines"], 14, 32, max_width=198)
+    s.line(((1364, 299), (1562, 299)), "#d5deea")
+    s.lines(1364, 326, t["source_note"], 13, 22, max_width=198)
+
+    s.rect(1350, 448, 226, 330, "#f5f0fb", "#bfa6d8", dash=True)
+    s.text(1364, 475, t["provider"], 11.8, True, PURPLE, max_width=198)
+    s.text(1364, 508, "opencity-ai", 23, True, "#735497")
+    s.text(1364, 531, t["provider_sub"], 13.5, color=MUTED, max_width=198)
+    for y, title, detail in ((568, "E5 Small", t["e5"]), (629, "PhoWhisper Tiny", t["asr"]), (690, "VieNeu-TTS", t["tts"])):
+        s.text(1364, y, title, 16, True, "#735497", max_width=198)
+        s.text(1364, y+22, detail, 12.5, color=MUTED, max_width=198)
+    s.lines(1364, 817, t["provider_note"], 14, 24, "#7c6a91", max_width=206)
+    s.line(((660, 696), (668, 696), (668, 746), (874, 746), (874, 952), (1330, 952), (1330, 718), (1350, 718)), PURPLE, arrow=True, animate=True)
+    s.rect(1016, 931, 246, 20, "#ffffff", radius=0)
+    s.text(1256, 946, t["ai_edge"], 12, True, PURPLE, "end")
+
+    # Static legend and operations; animated dots are illustrative, never monitoring data.
+    s.line(((450, 984), (488, 984)), TEAL, arrow=True)
+    s.text(500, 989, t["legend_api"], 13, color=MUTED)
+    s.line(((790, 984), (828, 984)), AMBER, dash=True, arrow=True)
+    s.text(840, 989, t["legend_package"], 13, color=MUTED)
+    s.rect(24, 1006, 1552, 60, "#f5f7fa", "#d5dee8", radius=11)
+    s.text(44, 1043, t["ops"], 14, True, MUTED)
+    s.text(1552, 1043, t["ops_body"], 17, color=MUTED, anchor="end", max_width=1280)
+    s.text(24, 1092, t["foot"], 12, color=MUTED, max_width=1550)
+    return s
+
+
+def verify_gif(path, source_hash):
+    with Image.open(path) as image:
+        assert image.size == (WIDTH, HEIGHT), f"Incorrect dimensions: {path}"
+        assert image.n_frames == 64 and image.info.get("loop") == 0, f"Not a looping animation: {path}"
+        assert image.info.get("comment") == f"DX-OS source sha256:{source_hash}".encode("ascii"), f"Stale GIF: {path}"
+        assert path.stat().st_size < 5_000_000, f"GIF is too large for README: {path}"
+        for frame in range(image.n_frames):
+            image.seek(frame)
+            image.load()
+            assert image.info["duration"] == 100
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Fail when a committed SVG differs from its source")
+    parser.add_argument("--check", action="store_true", help="Verify SVG sources and GIF integrity without regenerating")
+    parser.add_argument("--preview-dir", type=Path, help="Also save PNG posters outside the repo")
     args = parser.parse_args()
+    if args.preview_dir:
+        args.preview_dir.mkdir(parents=True, exist_ok=True)
     for language in COPY:
-        path = ROOT / f"profile/assets/architecture-{language}.svg"
-        generated = render(language)
+        scene = build_scene(language)
+        source = scene.svg()
+        ET.fromstring(source)
+        # Include renderer and layout sources so changing motion also invalidates the GIF.
+        digest = hashlib.sha256(source.encode() + Path(__file__).read_bytes().replace(b"\r\n", b"\n") +
+                                (ROOT / "scripts/diagram_scene.py").read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        svg_path = ROOT / f"profile/assets/architecture-{language}.svg"
+        gif_path = svg_path.with_suffix(".gif")
         if args.check:
-            if not path.exists() or path.read_text(encoding="utf-8") != generated:
-                raise SystemExit(f"Regenerate {path.name}: python scripts/render_architecture.py")
+            assert svg_path.read_text(encoding="utf-8") == source, f"Regenerate {svg_path.name}"
         else:
-            path.write_text(generated, encoding="utf-8", newline="\n")
-    print("PASS: bilingual architecture SVGs match the shared layout" if args.check else "Rendered Vietnamese and English architecture SVGs")
+            svg_path.write_text(source, encoding="utf-8", newline="\n")
+            preview = save_animation(scene, gif_path, digest)
+            if args.preview_dir:
+                preview.save(args.preview_dir / f"architecture-{language}.png")
+        verify_gif(gif_path, digest)
+        print(f"PASS {language}: SVG source, 64 GIF frames, 6.4s loop, {gif_path.stat().st_size:,} bytes")
 
 
 if __name__ == "__main__":

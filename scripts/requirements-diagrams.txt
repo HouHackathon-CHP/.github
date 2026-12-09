@@ -1,0 +1,4 @@
+# SPDX-FileCopyrightText: 2026 HouHackathon-CHP
+# SPDX-License-Identifier: Apache-2.0
+# Build-time only. Pillow 11.3.0: MIT-CMU, https://github.com/python-pillow/Pillow/blob/11.3.0/LICENSE
+Pillow==11.3.0

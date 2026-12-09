@@ -14,13 +14,14 @@ permissions:
 
 jobs:
   profile:
-    name: Architecture SVG sources
+    name: Architecture sources and animations
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - run: python -m pip install -r scripts/requirements-diagrams.txt
       - run: python scripts/render_architecture.py --check
 
   reuse:

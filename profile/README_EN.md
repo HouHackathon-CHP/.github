@@ -23,9 +23,9 @@ We build **DX-OS Core** for [OLP 2026](https://vfossa.vn/tin-tuc/de-thi-phan-mem
 
 Checked against the repositories' `main` branches on **9 December 2026**.
 
-[![DX-OS Core, OpenCity and ProcureFlow architecture](https://raw.githubusercontent.com/HouHackathon-CHP/.github/main/profile/assets/architecture-en.svg)](https://github.com/HouHackathon-CHP/.github/blob/main/profile/assets/architecture-en.svg)
+[![Animated DX-OS Core, OpenCity and ProcureFlow architecture](https://raw.githubusercontent.com/HouHackathon-CHP/.github/main/profile/assets/architecture-en.gif)](https://github.com/HouHackathon-CHP/.github/blob/main/profile/assets/architecture-en.gif)
 
-*The diagram shows responsibilities and the main API paths. Open it at full size; both languages share the same [diagram source](https://github.com/HouHackathon-CHP/.github/blob/main/scripts/render_architecture.py).*
+*[Static, zoomable SVG](https://github.com/HouHackathon-CHP/.github/blob/main/profile/assets/architecture-en.svg) · [Diagram source & regeneration](https://github.com/HouHackathon-CHP/.github/tree/main/scripts). Motion illustrates request and data paths, not live monitoring. Boxes represent responsibilities and do not map one-to-one to containers or repos.*
 
 - **Users** authenticate directly with Keycloak through OIDC + PKCE. Business requests pass through the Gateway, which validates JWTs or application credentials, checks tenant/scope and creates trusted service context.
 - **Data Service** provides records, objects, the application registry, audit, historical exports and analytics. **Workflow Service** executes packages/cases, tasks and Flowable BPMN, with compatibility for legacy JSON workflows.

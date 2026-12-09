@@ -23,9 +23,9 @@ Chúng tôi xây dựng **DX-OS Core** cho [OLP 2026](https://vfossa.vn/tin-tuc/
 
 Đối chiếu mã trên nhánh `main` của các repo ngày **09/12/2026**.
 
-[![Sơ đồ kiến trúc DX-OS Core, OpenCity và ProcureFlow](https://raw.githubusercontent.com/HouHackathon-CHP/.github/main/profile/assets/architecture-vi.svg)](https://github.com/HouHackathon-CHP/.github/blob/main/profile/assets/architecture-vi.svg)
+[![Sơ đồ động kiến trúc DX-OS Core, OpenCity và ProcureFlow](https://raw.githubusercontent.com/HouHackathon-CHP/.github/main/profile/assets/architecture-vi.gif)](https://github.com/HouHackathon-CHP/.github/blob/main/profile/assets/architecture-vi.gif)
 
-*Sơ đồ thể hiện ranh giới trách nhiệm và các luồng API chính. Mở ảnh để xem toàn bộ kích thước; [mã sinh sơ đồ](https://github.com/HouHackathon-CHP/.github/blob/main/scripts/render_architecture.py) dùng chung cho hai ngôn ngữ.*
+*[Bản SVG tĩnh, có thể phóng to](https://github.com/HouHackathon-CHP/.github/blob/main/profile/assets/architecture-vi.svg) · [Mã nguồn & cách cập nhật sơ đồ](https://github.com/HouHackathon-CHP/.github/tree/main/scripts). Chuyển động minh họa đường đi của yêu cầu và dữ liệu, không phải số liệu giám sát trực tiếp. Các khối thể hiện trách nhiệm, không tương ứng một-một với container hoặc repo.*
 
 - **Người dùng** đăng nhập trực tiếp Keycloak bằng OIDC + PKCE; yêu cầu nghiệp vụ đi qua Gateway. Gateway xác thực JWT hoặc credential ứng dụng, kiểm tra tenant/scope rồi tạo ngữ cảnh tin cậy cho service phía sau.
 - **Data Service** cung cấp records, objects, registry ứng dụng, audit, xuất lịch sử và báo cáo. **Workflow Service** thực thi hồ sơ/gói, task và quy trình Flowable BPMN; giữ tương thích workflow JSON cũ.
