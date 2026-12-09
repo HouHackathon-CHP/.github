@@ -26,15 +26,17 @@ body:
   - type: dropdown
     id: layer
     attributes:
-      label: "Tầng liên quan / Affected layer"
+      label: "Thành phần liên quan / Affected component"
       multiple: true
       options:
         - "Lõi DX-OS (dxos-core)"
+        - "Gói mua sắm / Procurement package (dxos-procurement)"
         - "Backend nghiệp vụ (opencity-backend)"
         - "AI (opencity-ai)"
         - "Web (opencity-frontend)"
         - "Android (opencity-mobile)"
         - "Tài liệu (opencity-documents)"
+        - "Hồ sơ tổ chức / Organization profile (.github)"
   - type: checkboxes
     id: contribute
     attributes:

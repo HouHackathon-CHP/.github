@@ -13,6 +13,16 @@ permissions:
   contents: read
 
 jobs:
+  profile:
+    name: Architecture SVG sources
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python scripts/render_architecture.py --check
+
   reuse:
     name: REUSE / SPDX lint
     runs-on: ubuntu-24.04

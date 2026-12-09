@@ -36,7 +36,22 @@ body:
     validations:
       required: true
   - type: dropdown
-    id: environment
+    id: component
+    attributes:
+      label: "Thành phần / Component"
+      options:
+        - "DX-OS Core"
+        - "ProcureFlow (dxos-procurement)"
+        - "OpenCity Backend"
+        - "OpenCity Web"
+        - "OpenCity Android"
+        - "AI provider"
+        - "Tài liệu / Documentation"
+        - "Hồ sơ tổ chức / Organization profile"
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime-environment
     attributes:
       label: "Môi trường / Environment"
       options:
