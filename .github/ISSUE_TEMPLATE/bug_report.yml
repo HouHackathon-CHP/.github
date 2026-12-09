@@ -41,7 +41,7 @@ body:
       label: "Thành phần / Component"
       options:
         - "DX-OS Core"
-        - "ProcureFlow (dxos-procurement)"
+        - "ProcureFlow (dxos-core/examples/procureflow)"
         - "OpenCity Backend"
         - "OpenCity Web"
         - "OpenCity Android"

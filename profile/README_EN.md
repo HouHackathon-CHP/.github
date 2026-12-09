@@ -9,7 +9,7 @@
 
 An open-source digital transformation core, an urban application and an independent procurement package.
 
-[Core](https://github.com/HouHackathon-CHP/dxos-core) · [OpenCity](https://opencity.id.vn/) · [ProcureFlow](https://github.com/HouHackathon-CHP/dxos-procurement) · [Documentation](https://houhackathon-chp.github.io/opencity-documents/en/) · [Apache-2.0](https://github.com/HouHackathon-CHP/.github/blob/main/LICENSE)
+[Core](https://github.com/HouHackathon-CHP/dxos-core) · [OpenCity](https://opencity.id.vn/) · [ProcureFlow](https://github.com/HouHackathon-CHP/dxos-core/tree/main/examples/procureflow) · [Documentation](https://houhackathon-chp.github.io/opencity-documents/en/) · [Apache-2.0](https://github.com/HouHackathon-CHP/.github/blob/main/LICENSE)
 
 [Tiếng Việt](https://github.com/HouHackathon-CHP/.github/blob/main/profile/README.md) | **English**
 
@@ -69,9 +69,9 @@ The registry does not deploy application containers. `EXTRA_UPSTREAMS` remains a
 
 Requester, finance, approver and buyer roles have distinct responsibilities, with rejection and overdue paths. Disabling a package blocks new cases while preserving history and allowing existing cases to continue on their pinned revision.
 
-[ProcureFlow CI](https://github.com/HouHackathon-CHP/dxos-procurement/actions/workflows/verify.yml) runs Core without any OpenCity service. It checks installation, execution, disable/reinstall, role/tenant isolation, retry, revisions, timers and audit. It compares Core's Git working tree and container start times to verify that the package lifecycle neither edits nor restarts Core.
+[ProcureFlow CI](https://github.com/HouHackathon-CHP/dxos-core/actions/workflows/procureflow.yml) runs Core without any OpenCity service. It checks installation, execution, disable/reinstall, role/tenant isolation, retry, revisions, timers and audit. It compares Core's Git working tree and container start times to verify that the package lifecycle neither edits nor restarts Core.
 
-[Run ProcureFlow](https://github.com/HouHackathon-CHP/dxos-procurement#readme) · [Inspect the package](https://github.com/HouHackathon-CHP/dxos-procurement/tree/main/package)
+[Run ProcureFlow](https://github.com/HouHackathon-CHP/dxos-core/tree/main/examples/procureflow#readme) · [Inspect the package](https://github.com/HouHackathon-CHP/dxos-core/tree/main/examples/procureflow/package)
 
 ### OpenCity: urban services
 
@@ -88,7 +88,6 @@ Catalog entries do not all represent official integrations or live data. Externa
 | Repository | Responsibility |
 | --- | --- |
 | [dxos-core](https://github.com/HouHackathon-CHP/dxos-core) | Platform APIs, identity, registry, records/objects, workflows, audit and historical storage. |
-| [dxos-procurement](https://github.com/HouHackathon-CHP/dxos-procurement) | Independent procurement package and portal demonstrating Plug & Play. |
 | [opencity-backend](https://github.com/HouHackathon-CHP/opencity-backend) | Urban domain APIs/data and integration with Core/AI services. |
 | [opencity-frontend](https://github.com/HouHackathon-CHP/opencity-frontend) | Citizen/operator web portal and administrative consoles. |
 | [opencity-mobile](https://github.com/HouHackathon-CHP/opencity-mobile) | Native citizen Android app with Kotlin/Compose. |
@@ -101,7 +100,7 @@ Catalog entries do not all represent official integrations or live data. Externa
 | Goal | Guide |
 | --- | --- |
 | Run the Core platform | [Core README](https://github.com/HouHackathon-CHP/dxos-core#readme) |
-| Demonstrate a package without OpenCity | [ProcureFlow](https://github.com/HouHackathon-CHP/dxos-procurement#readme) |
+| Demonstrate a package without OpenCity | [ProcureFlow](https://github.com/HouHackathon-CHP/dxos-core/tree/main/examples/procureflow#readme) |
 | Run OpenCity | [Backend/Compose](https://github.com/HouHackathon-CHP/opencity-backend#readme) · [Web](https://github.com/HouHackathon-CHP/opencity-frontend#readme) · [Android](https://github.com/HouHackathon-CHP/opencity-mobile#readme) |
 | Configure AI inference | [AI README](https://github.com/HouHackathon-CHP/opencity-ai#readme) |
 | Browse technical documentation | [Documentation](https://houhackathon-chp.github.io/opencity-documents/en/) |

@@ -9,7 +9,7 @@
 
 Nền tảng lõi chuyển đổi số nguồn mở, ứng dụng đô thị và nghiệp vụ mua sắm độc lập.
 
-[Core](https://github.com/HouHackathon-CHP/dxos-core) · [OpenCity](https://opencity.id.vn/) · [ProcureFlow](https://github.com/HouHackathon-CHP/dxos-procurement) · [Tài liệu](https://houhackathon-chp.github.io/opencity-documents/) · [Apache-2.0](https://github.com/HouHackathon-CHP/.github/blob/main/LICENSE)
+[Core](https://github.com/HouHackathon-CHP/dxos-core) · [OpenCity](https://opencity.id.vn/) · [ProcureFlow](https://github.com/HouHackathon-CHP/dxos-core/tree/main/examples/procureflow) · [Tài liệu](https://houhackathon-chp.github.io/opencity-documents/) · [Apache-2.0](https://github.com/HouHackathon-CHP/.github/blob/main/LICENSE)
 
 **Tiếng Việt** | [English](https://github.com/HouHackathon-CHP/.github/blob/main/profile/README_EN.md)
 
@@ -40,7 +40,7 @@ Tầng là trách nhiệm kiến trúc, không phải cách xếp frontend → b
 | --- | --- |
 | **1 · Dịch vụ lõi** | Keycloak, Gateway FastAPI, Data/Workflow API, bộ thực thi gói, PostgreSQL, SeaweedFS, ClamAV, Flowable và backup/restore. |
 | **2 · Năng lực dùng chung** | Giao diện hồ sơ/task `/apps`, quản lý kết nối `/admin/connections`, dữ liệu/kiểm chứng `/admin/data`, form theo metadata và API phân loại tư vấn. Giao diện nằm ở client; Core vẫn headless. |
-| **3 · Nghiệp vụ chuyên ngành** | OpenCity cho dịch vụ đô thị; ProcureFlow cho đề nghị mua sắm nội bộ. Quy tắc và trải nghiệm chuyên ngành nằm ở repo ứng dụng/gói. |
+| **3 · Nghiệp vụ chuyên ngành** | OpenCity cho dịch vụ đô thị; ProcureFlow cho đề nghị mua sắm nội bộ. Quy tắc và trải nghiệm chuyên ngành nằm ở ứng dụng/gói; ProcureFlow nằm trong `dxos-core/examples/procureflow/`. |
 
 | Không gian | Minh họa trong hệ thống |
 | --- | --- |
@@ -63,15 +63,15 @@ Tầng là trách nhiệm kiến trúc, không phải cách xếp frontend → b
 
 Registry không tự triển khai container ứng dụng. `EXTRA_UPSTREAMS` vẫn hỗ trợ cấu hình tích hợp cũ; ứng dụng đã đăng ký được Gateway tra registry khi xử lý yêu cầu.
 
-### ProcureFlow: minh họa Plug & Play độc lập
+### ProcureFlow: ví dụ Plug & Play trong Core
 
 **Lập đề nghị → kiểm tra ngân sách → phê duyệt → mua hàng → nghiệm thu.**
 
 Tách vai trò người đề nghị, tài chính, người phê duyệt và mua hàng; có nhánh từ chối và quá hạn. Vô hiệu hóa gói chặn tạo hồ sơ mới, giữ lịch sử và cho hồ sơ đang chạy tiếp tục theo revision đã ghim.
 
-[CI của ProcureFlow](https://github.com/HouHackathon-CHP/dxos-procurement/actions/workflows/verify.yml) chạy với Core, không bật dịch vụ OpenCity. Bài kiểm thử kiểm tra cài/chạy/tắt/cài lại, cách ly role/tenant, retry, revision, timer và audit; đối chiếu Git working tree cùng thời điểm khởi chạy container để xác nhận không sửa hoặc restart Core trong vòng đời gói.
+[CI của ProcureFlow](https://github.com/HouHackathon-CHP/dxos-core/actions/workflows/procureflow.yml) chạy với Core, không bật dịch vụ OpenCity. Bài kiểm thử kiểm tra cài/chạy/tắt/cài lại, cách ly role/tenant, retry, revision, timer và audit; đối chiếu Git working tree cùng thời điểm khởi chạy container để xác nhận không sửa hoặc restart Core trong vòng đời gói.
 
-[Chạy demo ProcureFlow](https://github.com/HouHackathon-CHP/dxos-procurement#readme) · [Xem gói nghiệp vụ](https://github.com/HouHackathon-CHP/dxos-procurement/tree/main/package)
+[Chạy demo ProcureFlow](https://github.com/HouHackathon-CHP/dxos-core/tree/main/examples/procureflow#readme) · [Xem gói nghiệp vụ](https://github.com/HouHackathon-CHP/dxos-core/tree/main/examples/procureflow/package)
 
 ### OpenCity: ứng dụng dịch vụ đô thị
 
@@ -88,7 +88,6 @@ Không phải mọi tiện ích trong danh mục đều là tích hợp chính t
 | Repository | Trách nhiệm |
 | --- | --- |
 | [dxos-core](https://github.com/HouHackathon-CHP/dxos-core) | API nền tảng, identity, registry, records/objects, workflow, audit và kho lịch sử. |
-| [dxos-procurement](https://github.com/HouHackathon-CHP/dxos-procurement) | Gói mua sắm và portal độc lập để minh họa Plug & Play. |
 | [opencity-backend](https://github.com/HouHackathon-CHP/opencity-backend) | API và dữ liệu nghiệp vụ đô thị, kết nối các dịch vụ Core/AI. |
 | [opencity-frontend](https://github.com/HouHackathon-CHP/opencity-frontend) | Cổng web công dân, vận hành và console quản trị. |
 | [opencity-mobile](https://github.com/HouHackathon-CHP/opencity-mobile) | Ứng dụng Android công dân bằng Kotlin/Compose. |
@@ -101,7 +100,7 @@ Không phải mọi tiện ích trong danh mục đều là tích hợp chính t
 | Muốn làm gì? | Hướng dẫn |
 | --- | --- |
 | Chạy nền tảng Core | [README Core](https://github.com/HouHackathon-CHP/dxos-core#readme) |
-| Demo một gói không dùng OpenCity | [ProcureFlow](https://github.com/HouHackathon-CHP/dxos-procurement#readme) |
+| Demo một gói không dùng OpenCity | [ProcureFlow](https://github.com/HouHackathon-CHP/dxos-core/tree/main/examples/procureflow#readme) |
 | Dựng OpenCity | [Backend/Compose](https://github.com/HouHackathon-CHP/opencity-backend#readme) · [Web](https://github.com/HouHackathon-CHP/opencity-frontend#readme) · [Android](https://github.com/HouHackathon-CHP/opencity-mobile#readme) |
 | Cấu hình và chạy AI | [AI README](https://github.com/HouHackathon-CHP/opencity-ai#readme) |
 | Tra cứu tài liệu tổng hợp | [Documentation](https://houhackathon-chp.github.io/opencity-documents/) |
