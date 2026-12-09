@@ -72,10 +72,13 @@ class Scene:
         self.lines(x + 18, y + 69, body, 15, 22, max_width=w - 36)
 
     def svg(self):
+        # Ignore the generated SVG header while licensing this Python source.
+        # REUSE-IgnoreStart
         parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.width}" height="{self.height}" viewBox="0 0 {self.width} {self.height}" role="img" aria-labelledby="title desc" lang="{self.language}">',
                  '<!-- SPDX-FileCopyrightText: 2026 HouHackathon-CHP\n     SPDX-License-Identifier: Apache-2.0 -->',
                  f'<title id="title">{escape(self.title)}</title><desc id="desc">{escape(self.description)}</desc>',
                  '<style>text{font-family:"Segoe UI","DejaVu Sans",Arial,sans-serif}</style>']
+        # REUSE-IgnoreEnd
         for kind, values in self.shapes:
             if kind == "rect":
                 x, y, w, h, fill, stroke, radius, dash, width = values

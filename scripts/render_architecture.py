@@ -67,7 +67,7 @@ COPY = {
         "actors": "PEOPLE & CLIENTS",
         "actor_cards": [
             ["Citizens", "Web · Android", "OpenCity"],
-            ["Operators / admin", "Role-based web UI", "OpenCity"],
+            ["Staff / admin", "Role-based web UI", "OpenCity"],
             ["Internal staff", "ProcureFlow portal", "Request · approve"],
             ["Apps / CLI", "JWT / app credential", "Scoped integrations"],
         ],
@@ -78,12 +78,12 @@ COPY = {
         "city": ["FastAPI backend · domain SQLite stores", "dxos.connection.v1 · API integration"],
         "proc": ["Manifest · forms · roles · BPMN", "dxos.bizapp.v1 · no separate backend"],
         "layer2": "LAYER 2  /  SHARED CAPABILITIES",
-        "shared": [("H", "Portal · roles"), ("P", "Forms · cases · tasks"), ("D", "Audit · analytics"), ("I", "Advisory classification")],
+        "shared": [("H", "Portal · roles"), ("P", "Forms · tasks"), ("D", "Audit · analytics"), ("I", "Classification")],
         "layer2_note": "UI in clients; shared APIs and runtime in Core",
         "core": "LAYER 1  /  DX-OS CORE · HEADLESS",
         "runtime": "SHARED APIs & EXECUTION RUNTIME",
         "data": ["Records · registry", "Objects · audit"],
-        "workflow": ["Packages · cases · tasks", "Pinned case revisions"],
+        "workflow": ["Packages · cases", "Pinned revisions"],
         "ai": ["Adapter in Data", "Shared classification"],
         "identity": ["SSO · RBAC · OIDC / PKCE", "Identity-bound tenant · JWKS", "Sign-in endpoint :8081"],
         "pg": ["Identity · Data · Workflow", "Tenant-scoped operational data"],
@@ -92,10 +92,10 @@ COPY = {
         "archive": ["Historical snapshots · analytics queries", "Hash chains · Ed25519-signed manifests"],
         "package": "Package / metadata install",
         "provider": "AI PROVIDER OUTSIDE CORE",
-        "provider_sub": "Inference in a separate repo",
+        "provider_sub": "Inference in its own repo",
         "e5": "Classification · report triage",
         "asr": "Vietnamese speech to text",
-        "tts": "Receipt read-back (if configured)",
+        "tts": "Read-back (if configured)",
         "provider_note": ["Core: classification API", "OpenCity: also speech", "and report-specific APIs"],
         "sources": "OPENCITY DATA SOURCES",
         "source_lines": ["WAQI · air quality", "OSM · places / bus services", "SUMO · team simulation"],
@@ -145,7 +145,7 @@ def build_scene(language):
     s.text(320, 304, "FastAPI", 16, color=TEAL, anchor="middle")
     for y, heading, detail in ((344, "JWT / JWKS", "Authentication"), (420, "RBAC · tenant", "Authorization"), (496, "App scopes", "Credentials"), (572, "Public GET", "Allowlist")):
         s.rect(261, y, 118, 60, "#f8fdfc", "#c2deda", radius=8)
-        s.text(320, y+25, heading, 14.5, True, TEAL, "middle", max_width=110)
+        s.text(320, y+25, heading, 14, True, TEAL, "middle", max_width=112)
         s.text(320, y+46, detail, 12, color=MUTED, anchor="middle")
     s.lines(263, 700, ["/api/opencity", "/api/apps", "/api/data", "/api/…"], 14.5, 28, TEAL, max_width=118)
     s.line(((264, 840), (376, 840)), "#aacfc9")
@@ -220,7 +220,7 @@ def build_scene(language):
     # Sources belong to OpenCity, not to the headless Core.
     s.rect(1350, 150, 226, 222, "#f7f9fc", "#bac9d9", dash=True)
     s.text(1364, 178, t["sources"], 12, True, MUTED, max_width=198)
-    s.lines(1364, 216, t["source_lines"], 14, 32, max_width=198)
+    s.lines(1364, 216, t["source_lines"], 13, 32, max_width=198)
     s.line(((1364, 299), (1562, 299)), "#d5deea")
     s.lines(1364, 326, t["source_note"], 13, 22, max_width=198)
 

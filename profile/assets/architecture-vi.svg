@@ -60,16 +60,16 @@
 <text x="320" y="276" font-size="21" font-weight="700" fill="#318e83" text-anchor="middle">GATEWAY</text>
 <text x="320" y="304" font-size="16" font-weight="400" fill="#318e83" text-anchor="middle">FastAPI</text>
 <rect x="261" y="344" width="118" height="60" rx="8" fill="#f8fdfc" stroke="#c2deda" stroke-width="1.5"/>
-<text x="320" y="369" font-size="14.5" font-weight="700" fill="#318e83" text-anchor="middle">JWT / JWKS</text>
+<text x="320" y="369" font-size="14" font-weight="700" fill="#318e83" text-anchor="middle">JWT / JWKS</text>
 <text x="320" y="390" font-size="12" font-weight="400" fill="#61718a" text-anchor="middle">Authentication</text>
 <rect x="261" y="420" width="118" height="60" rx="8" fill="#f8fdfc" stroke="#c2deda" stroke-width="1.5"/>
-<text x="320" y="445" font-size="14.5" font-weight="700" fill="#318e83" text-anchor="middle">RBAC · tenant</text>
+<text x="320" y="445" font-size="14" font-weight="700" fill="#318e83" text-anchor="middle">RBAC · tenant</text>
 <text x="320" y="466" font-size="12" font-weight="400" fill="#61718a" text-anchor="middle">Authorization</text>
 <rect x="261" y="496" width="118" height="60" rx="8" fill="#f8fdfc" stroke="#c2deda" stroke-width="1.5"/>
-<text x="320" y="521" font-size="14.5" font-weight="700" fill="#318e83" text-anchor="middle">App scopes</text>
+<text x="320" y="521" font-size="14" font-weight="700" fill="#318e83" text-anchor="middle">App scopes</text>
 <text x="320" y="542" font-size="12" font-weight="400" fill="#61718a" text-anchor="middle">Credentials</text>
 <rect x="261" y="572" width="118" height="60" rx="8" fill="#f8fdfc" stroke="#c2deda" stroke-width="1.5"/>
-<text x="320" y="597" font-size="14.5" font-weight="700" fill="#318e83" text-anchor="middle">Public GET</text>
+<text x="320" y="597" font-size="14" font-weight="700" fill="#318e83" text-anchor="middle">Public GET</text>
 <text x="320" y="618" font-size="12" font-weight="400" fill="#61718a" text-anchor="middle">Allowlist</text>
 <text x="263" y="700" font-size="14.5" font-weight="400" fill="#318e83" text-anchor="start">/api/opencity</text>
 <text x="263" y="728" font-size="14.5" font-weight="400" fill="#318e83" text-anchor="start">/api/apps</text>
@@ -183,9 +183,9 @@
 <text x="404" y="833" font-size="12" font-weight="700" fill="#8c6cba" text-anchor="start">JWKS</text>
 <rect x="1350" y="150" width="226" height="222" rx="12" fill="#f7f9fc" stroke="#bac9d9" stroke-width="1.5" stroke-dasharray="6 5"/>
 <text x="1364" y="178" font-size="12" font-weight="700" fill="#61718a" text-anchor="start">DỮ LIỆU CHO OPENCITY</text>
-<text x="1364" y="216" font-size="14" font-weight="400" fill="#61718a" text-anchor="start">WAQI · chất lượng không khí</text>
-<text x="1364" y="248" font-size="14" font-weight="400" fill="#61718a" text-anchor="start">OSM · địa điểm / xe buýt</text>
-<text x="1364" y="280" font-size="14" font-weight="400" fill="#61718a" text-anchor="start">SUMO · mô phỏng của nhóm</text>
+<text x="1364" y="216" font-size="13" font-weight="400" fill="#61718a" text-anchor="start">WAQI · chất lượng không khí</text>
+<text x="1364" y="248" font-size="13" font-weight="400" fill="#61718a" text-anchor="start">OSM · địa điểm / xe buýt</text>
+<text x="1364" y="280" font-size="13" font-weight="400" fill="#61718a" text-anchor="start">SUMO · mô phỏng của nhóm</text>
 <polyline points="1364,299 1562,299" fill="none" stroke="#d5deea" stroke-width="1.6" stroke-linejoin="round"/>
 <text x="1364" y="326" font-size="13" font-weight="400" fill="#61718a" text-anchor="start">Backend OpenCity tích hợp;</text>
 <text x="1364" y="348" font-size="13" font-weight="400" fill="#61718a" text-anchor="start">không phải dịch vụ Core.</text>
